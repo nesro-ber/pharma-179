@@ -51,19 +51,25 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   const handleCardClick = async (e: React.MouseEvent) => {
+    console.log('🖱️ Product card clicked:', product.name, 'ID:', product.id);
+    
     // Don't trigger onClick if clicking on edit/delete buttons
     if (isOwner && (e.target as HTMLElement).closest('.owner-actions')) {
+      console.log('🚫 Click ignored - clicked on owner actions');
       return;
     }
     
     // Track the product click for analytics
+    console.log('📈 Attempting to track product click...');
     try {
       await analyticsService.trackProductClick(product.id, product.name);
+      console.log('✅ Product click tracking completed');
     } catch (error) {
-      console.error('Error tracking product click:', error);
+      console.error('❌ Error tracking product click:', error);
       // Don't block the user interaction if analytics fails
     }
     
+    console.log('🎯 Calling onClick handler...');
     onClick?.();
   };
 

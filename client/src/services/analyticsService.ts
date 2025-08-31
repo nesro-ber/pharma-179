@@ -12,26 +12,45 @@ export const analyticsService = {
   // Track a product click
   async trackProductClick(productId: string, productName: string): Promise<void> {
     try {
+      console.log('🎯 Starting to track product click:', { productId, productName });
+      
       const analyticsRef = doc(db, 'analytics', productId);
+      console.log('📊 Analytics ref created for collection: analytics, document:', productId);
+      
       const analyticsDoc = await getDoc(analyticsRef);
+      console.log('📖 Analytics document exists:', analyticsDoc.exists());
       
       if (analyticsDoc.exists()) {
         // Update existing click count
+        const currentData = analyticsDoc.data();
+        const newClickCount = currentData.clickCount + 1;
+        console.log('⬆️ Updating existing analytics - current count:', currentData.clickCount, 'new count:', newClickCount);
+        
         await updateDoc(analyticsRef, {
-          clickCount: analyticsDoc.data().clickCount + 1,
+          clickCount: newClickCount,
           lastClicked: new Date().toISOString()
         });
+        console.log('✅ Successfully updated analytics for product:', productId);
       } else {
         // Create new analytics record
+        console.log('🆕 Creating new analytics record for product:', productId);
+        
         await setDoc(analyticsRef, {
           productId,
           productName,
           clickCount: 1,
           lastClicked: new Date().toISOString()
         });
+        console.log('✅ Successfully created new analytics for product:', productId);
       }
     } catch (error) {
-      console.error('Error tracking product click:', error);
+      console.error('❌ Error tracking product click:', error);
+      console.error('❌ Error details:', {
+        code: error.code,
+        message: error.message,
+        productId,
+        productName
+      });
     }
   },
 
