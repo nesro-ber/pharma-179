@@ -926,24 +926,11 @@ function App() {
                     </div>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
                       {categoryProducts.map(product => (
-                        <div 
-                          key={product.id}
-                          className="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-200 p-3 cursor-pointer"
+                        <ProductCard 
+                          key={product.id} 
+                          product={product}
                           onClick={() => setSelectedProduct(product)}
-                        >
-                          <div className="aspect-square bg-gray-100 rounded-lg mb-2 overflow-hidden">
-                            <img
-                              src={product.imageUrl || `https://images.pexels.com/photos/3683074/pexels-photo-3683074.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop`}
-                              alt={product.name}
-                              className="w-full h-full object-cover"
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          </div>
-                          <h4 className="font-medium text-sm text-gray-800 truncate">{product.name}</h4>
-                          <p className="text-xs text-gray-600 truncate">{product.pharmacyLocation}</p>
-                          <p className={styles.priceClass}>{product.price.toFixed(2)} DA</p>
-                        </div>
+                        />
                       ))}
                     </div>
                   </div>
