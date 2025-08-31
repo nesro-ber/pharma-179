@@ -9,6 +9,7 @@ interface ProductCardProps {
   onEdit?: () => void;
   onDelete?: () => void;
   onClick?: () => void;
+  compact?: boolean;
 }
 
 const ProductCard: React.FC<ProductCardProps> = React.memo(({ 
@@ -16,7 +17,8 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
   isOwner = false, 
   onEdit, 
   onDelete, 
-  onClick 
+  onClick,
+  compact = false
 }) => {
   const getTypeBadgeColor = (type: string) => {
     switch (type) {
@@ -51,25 +53,19 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
   };
 
   const handleCardClick = async (e: React.MouseEvent) => {
-    console.log('🖱️ Product card clicked:', product.name, 'ID:', product.id);
-    
     // Don't trigger onClick if clicking on edit/delete buttons
     if (isOwner && (e.target as HTMLElement).closest('.owner-actions')) {
-      console.log('🚫 Click ignored - clicked on owner actions');
       return;
     }
     
     // Track the product click for analytics
-    console.log('📈 Attempting to track product click...');
     try {
       await analyticsService.trackProductClick(product.id, product.name);
-      console.log('✅ Product click tracking completed');
     } catch (error) {
-      console.error('❌ Error tracking product click:', error);
+      console.error('Error tracking product click:', error);
       // Don't block the user interaction if analytics fails
     }
     
-    console.log('🎯 Calling onClick handler...');
     onClick?.();
   };
 
@@ -79,15 +75,15 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
       onClick={handleCardClick}
     >
       {/* Product Image */}
-      <div className="relative overflow-hidden" style={{ height: '140px' }}>
+      <div className="relative overflow-hidden" style={{ height: compact ? '100px' : '140px' }}>
         <img 
           src={getProductImage(product.type)}
           alt={product.name}
           className="w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
           style={{ 
-            height: '140px',
-            minHeight: '140px',
-            maxHeight: '140px',
+            height: compact ? '100px' : '140px',
+            minHeight: compact ? '100px' : '140px',
+            maxHeight: compact ? '100px' : '140px',
             width: '100%',
             minWidth: '100%',
             maxWidth: '100%'
@@ -151,77 +147,83 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
       </div>
 
       {/* Product Details */}
-      <div className="p-4">
-        <h3 className="font-bold text-lg text-gray-900 mb-1 group-hover:text-green-700 transition-colors duration-200 line-clamp-2">
+      <div className={compact ? "p-2" : "p-4"}>
+        <h3 className={`font-bold ${compact ? 'text-sm' : 'text-lg'} text-gray-900 mb-1 group-hover:text-green-700 transition-colors duration-200 line-clamp-2`}>
           {product.name}
         </h3>
         
-        <p className="text-sm text-gray-600 mb-2 truncate">
-          {product.description || 'Aucune description disponible'}
-        </p>
+        {!compact && (
+          <p className="text-sm text-gray-600 mb-2 truncate">
+            {product.description || 'Aucune description disponible'}
+          </p>
+        )}
         
         {/* Price */}
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-xl font-bold text-green-600">
+        <div className={`flex items-center justify-between ${compact ? 'mb-1' : 'mb-3'}`}>
+          <span className={`${compact ? 'text-sm' : 'text-xl'} font-bold text-green-600`}>
             {product.price.toFixed(2)} DA
           </span>
           {product.originalPrice && product.originalPrice > product.price && (
-            <span className="text-sm text-gray-400 line-through">
+            <span className="text-xs text-gray-400 line-through">
               {product.originalPrice.toFixed(2)} DA
             </span>
           )}
         </div>
         
         {/* Pharmacy Info */}
-        <div className="text-xs text-gray-500 mb-2 space-y-1">
+        <div className={`text-xs text-gray-500 ${compact ? 'mb-1' : 'mb-2'} space-y-1`}>
           <div className="font-medium truncate">
             {product.pharmacyName}
           </div>
-          <div className="truncate">
-            {product.pharmacyLocation}
-          </div>
+          {!compact && (
+            <div className="truncate">
+              {product.pharmacyLocation}
+            </div>
+          )}
         </div>
         
-        {/* Laboratory */}
-        {product.laboratory && (
+        {/* Laboratory - only show in full mode */}
+        {!compact && product.laboratory && (
           <div className="text-xs text-gray-600 mb-2">
             <span className="font-medium">Labo: </span>
             {product.laboratory}
           </div>
         )}
 
-        {/* Contact Actions */}
-        <div className="flex items-center gap-2 mt-3">
-          {/* Phone Number */}
-          {product.phoneNumber && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                window.open(`tel:${product.phoneNumber}`, '_self');
-              }}
-              className="flex items-center gap-1 text-xs text-gray-600 hover:text-green-600 transition-colors group/phone"
-              title={`Appeler: ${product.phoneNumber}`}
-            >
-              <Phone className="h-3 w-3 group-hover/phone:text-green-600" />
-              <span className="truncate max-w-[80px]">{product.phoneNumber}</span>
-            </button>
-          )}
+        {/* Contact Actions - only show in full mode */}
+        {!compact && (
+          <div className="flex items-center gap-2 mt-3">
+            {/* Phone Number */}
+            {product.phoneNumber && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(`tel:${product.phoneNumber}`, '_self');
+                }}
+                className="flex items-center gap-1 text-xs text-gray-600 hover:text-green-600 transition-colors group/phone"
+                title={`Appeler: ${product.phoneNumber}`}
+              >
+                <Phone className="h-3 w-3 group-hover/phone:text-green-600" />
+                <span className="truncate max-w-[80px]">{product.phoneNumber}</span>
+              </button>
+            )}
 
-          {/* Google Maps Location */}
-          {product.googleMapsUrl && (
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                window.open(product.googleMapsUrl, '_blank');
-              }}
-              className="flex items-center gap-1 text-xs text-gray-600 hover:text-green-600 transition-colors group/map"
-              title="Voir sur Google Maps"
-            >
-              <MapPin className="h-3 w-3 group-hover/map:text-green-600" />
-              <span>Localisation</span>
-            </button>
-          )}
-        </div>
+            {/* Google Maps Location */}
+            {product.googleMapsUrl && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.open(product.googleMapsUrl, '_blank');
+                }}
+                className="flex items-center gap-1 text-xs text-gray-600 hover:text-green-600 transition-colors group/map"
+                title="Voir sur Google Maps"
+              >
+                <MapPin className="h-3 w-3 group-hover/map:text-green-600" />
+                <span>Localisation</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

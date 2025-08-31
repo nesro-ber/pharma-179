@@ -930,6 +930,7 @@ function App() {
                           key={product.id} 
                           product={product}
                           onClick={() => setSelectedProduct(product)}
+                          compact={true}
                         />
                       ))}
                     </div>
