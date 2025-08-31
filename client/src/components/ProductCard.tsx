@@ -75,15 +75,15 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
       onClick={handleCardClick}
     >
       {/* Product Image */}
-      <div className="relative overflow-hidden" style={{ height: compact ? '100px' : '140px' }}>
+      <div className="relative overflow-hidden" style={{ height: compact ? '120px' : '140px' }}>
         <img 
           src={getProductImage(product.type)}
           alt={product.name}
           className="w-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
           style={{ 
-            height: compact ? '100px' : '140px',
-            minHeight: compact ? '100px' : '140px',
-            maxHeight: compact ? '100px' : '140px',
+            height: compact ? '120px' : '140px',
+            minHeight: compact ? '120px' : '140px',
+            maxHeight: compact ? '120px' : '140px',
             width: '100%',
             minWidth: '100%',
             maxWidth: '100%'
@@ -147,43 +147,39 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
       </div>
 
       {/* Product Details */}
-      <div className={compact ? "p-2" : "p-4"}>
-        <h3 className={`font-bold ${compact ? 'text-sm' : 'text-lg'} text-gray-900 mb-1 group-hover:text-green-700 transition-colors duration-200 line-clamp-2`}>
+      <div className={compact ? "p-3" : "p-4"}>
+        <h3 className={`font-bold ${compact ? 'text-base' : 'text-lg'} text-gray-900 mb-1 group-hover:text-green-700 transition-colors duration-200 line-clamp-2`}>
           {product.name}
         </h3>
         
-        {!compact && (
-          <p className="text-sm text-gray-600 mb-2 truncate">
-            {product.description || 'Aucune description disponible'}
-          </p>
-        )}
+        <p className="text-sm text-gray-600 mb-2 truncate">
+          {product.description || 'Aucune description disponible'}
+        </p>
         
         {/* Price */}
-        <div className={`flex items-center justify-between ${compact ? 'mb-1' : 'mb-3'}`}>
-          <span className={`${compact ? 'text-sm' : 'text-xl'} font-bold text-green-600`}>
+        <div className={`flex items-center justify-between ${compact ? 'mb-2' : 'mb-3'}`}>
+          <span className={`${compact ? 'text-lg' : 'text-xl'} font-bold text-green-600`}>
             {product.price.toFixed(2)} DA
           </span>
           {product.originalPrice && product.originalPrice > product.price && (
-            <span className="text-xs text-gray-400 line-through">
+            <span className="text-sm text-gray-400 line-through">
               {product.originalPrice.toFixed(2)} DA
             </span>
           )}
         </div>
         
         {/* Pharmacy Info */}
-        <div className={`text-xs text-gray-500 ${compact ? 'mb-1' : 'mb-2'} space-y-1`}>
+        <div className={`text-xs text-gray-500 ${compact ? 'mb-2' : 'mb-2'} space-y-1`}>
           <div className="font-medium truncate">
             {product.pharmacyName}
           </div>
-          {!compact && (
-            <div className="truncate">
-              {product.pharmacyLocation}
-            </div>
-          )}
+          <div className="truncate">
+            {product.pharmacyLocation}
+          </div>
         </div>
         
-        {/* Laboratory - only show in full mode */}
-        {!compact && product.laboratory && (
+        {/* Laboratory */}
+        {product.laboratory && (
           <div className="text-xs text-gray-600 mb-2">
             <span className="font-medium">Labo: </span>
             {product.laboratory}
